@@ -21,11 +21,13 @@ agent-skills/
 │   ├── verify.sh                 # release gates, PASS/FAIL per line
 │   ├── assets/                   # Expo config plugin for release signing
 │   └── references/               # per-framework build paths, Console steps
-└── remote-input/                 # see and drive a Windows PC over the LAN
-    ├── SKILL.md                  # connect, screenshot, one action, screenshot loop
-    ├── server.py                 # runs on the Windows host: /screenshot and /act
-    ├── start.bat                 # starts server.py for the allowed controller IP
-    └── references/               # Windows host setup and security model
+├── remote-input/                 # see and drive a Windows PC over the LAN
+│   ├── SKILL.md                  # connect, screenshot, one action, screenshot loop
+│   ├── server.py                 # runs on the Windows host: /screenshot and /act
+│   ├── start.bat                 # starts server.py for the allowed controller IP
+│   └── references/               # Windows host setup and security model
+└── mock-driven-delivery/         # build a UI from a mock without drifting from it
+    └── SKILL.md                  # mapping table, freeze, per-task side-by-side, final sweep
 ```
 
 `SKILL.md` frontmatter is the contract with the agent: `name` must match the directory, and
@@ -132,6 +134,20 @@ See [`remote-input/references/windows-host.md`](remote-input/references/windows-
 - **Plain HTTP.** Use it only on a network you trust.
 - **Primary monitor only, ASCII-only typing.** A locked screen gives black screenshots, and UAC prompts cannot be clicked remotely.
 - The skill's scope rules (no terminal, Run dialog, Settings, installers or UAC unless named in the task) are instructions the agent follows, not limits the server enforces.
+
+### `mock-driven-delivery`
+
+Takes a feature from a visual mock through design doc, review, plan, review, a non-stop implementation run and final verification, without the built screen drifting from the mock. It wraps the superpowers skills (brainstorming, writing-plans, executing-plans, code review) and adds the gates they lack: what to compare, when, and who decides.
+
+The design centres on one idea: **every visible difference from the mock is the user's decision, made before the plan.** Before planning, each visible element of the mock is mapped to the component that will draw it, with the component's code read and its picture beside the mock crop. Each row gets one verdict: use, extend with a named prop, new component, or change the design, and only the user picks the last. After review the design is frozen. A difference found later is a question with both pictures, never a "ruling", while unrelated tasks keep running.
+
+It exists because the failure is consistent and confident. Without it, agents (tested on fresh subagents) picked the nearest component and filed the mismatch as "app style" or "a deliberate difference", claimed a component lacked a feature it had, ruled on visible differences mid-run because "tests are green", and listed differences in the final report instead of asking. With it, all three scenarios asked with pictures.
+
+**Requirements and constraints**
+
+- **Commands come from the project.** Gates, commits, pushes and the screenshot folder are read from the project's own instructions (CLAUDE.md); the skill names none.
+- **Needs a component gallery** (a workbench, Storybook or Ladle) for the pictures; without one, live screenshots stand in.
+- **Scoped per project by where it is linked.** Link it into a project's `.claude/skills/` to use it there only, or into `~/.claude/skills/` for every project.
 
 ## Adding a skill
 
